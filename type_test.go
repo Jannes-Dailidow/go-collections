@@ -55,7 +55,7 @@ func TestOrderedMapKeepsInsertionOrder(t *testing.T) {
 		order = append(order, k)
 	}
 	if len(order) != 3 || order[0] != "c" || order[2] != "b" {
-		t.Fatalf("want c, a, b -- got %v", order)
+		t.Fatalf("want c, a, b, got %v", order)
 	}
 }
 

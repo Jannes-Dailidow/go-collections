@@ -40,11 +40,11 @@ output checked with the rest of the suite.
 
 ## Contents
 
-- [Layers](#layers) — how the package is organised
-- [Conventions](#conventions) — the naming rules, and the `X` suffix
-- [Types](#types) — the nine types and their entry points
-- [Operations](#operations) — the full surface, by category
-- [Technical decisions](#technical-decisions) — why it is shaped this way
+- [Layers](#layers): how the package is organised
+- [Conventions](#conventions): the naming rules, and the `X` suffix
+- [Types](#types): the nine types and their entry points
+- [Operations](#operations): the full surface, by category
+- [Technical decisions](#technical-decisions): why it is shaped this way
 - [Migrating from v0.1](#migrating-from-v01)
 - [Testing](#testing)
 - [Project layout](#project-layout)
@@ -54,11 +54,11 @@ output checked with the rest of the suite.
 
 Two layers, and the split is the whole design.
 
-**Five collections** — `Slice`, `Map`, `Set`, `OrderedMap`, `OrderedSet` — carry only
+**Five collections** (`Slice`, `Map`, `Set`, `OrderedMap`, `OrderedSet`) carry only
 what they can do better than a generic iterator: O(1) lookup, set algebra, positional
 access, in-place mutation. Plus the entry points into the other layer.
 
-**Four iterator types** — `Iter`, `Iter2`, `IterX`, `Iter2X` — carry every operation.
+**Four iterator types** (`Iter`, `Iter2`, `IterX`, `Iter2X`) carry every operation.
 `Values()`, `All()` and `Keys()` are one call away from any collection, so a
 collection does not re-expose `Map`, `Filter` and the rest. Duplicating sixty
 operations across five collections would be five times the code for no new power.
@@ -80,12 +80,12 @@ Slice[T]  Map[K,V]  Set[T]  OrderedMap[K,V]  OrderedSet[T]
 
 | Name | Meaning |
 | ---- | ------- |
-| `Native()` | the plain Go type — `[]T`, `map[K]V`, `map[T]struct{}` |
+| `Native()` | the plain Go type: `[]T`, `map[K]V`, `map[T]struct{}` |
 | `Seq()` / `Seq2()` | the stdlib `iter.Seq` / `iter.Seq2` equivalent |
 | `All()` / `Keys()` / `Values()` | this package's `Iter` / `Iter2` |
 | `Collect*` | builds a collection by draining an iterator |
 | `*By` | takes a key function, so a constraint can land on the key |
-| `X` | fallible — see below |
+| `X` | fallible, see below |
 
 ### The X suffix means two things
 
@@ -153,9 +153,9 @@ A `map[K]V` with key, value and pair iteration. Iteration order is random.
 | `OrderedMap()` | `*OrderedMap[K, V]`, in arbitrary order |
 | `Len()` / `IsEmpty()` / `Has(k)` | O(1) |
 | `Get(k)` / `GetOr(k, fallback)` | `(V, bool)` / `V` |
-| `Put(k, v)` / `Delete(k)` / `Clear()` | — |
+| `Put(k, v)` / `Delete(k)` / `Clear()` | - |
 | `Clone()` | `Map[K, V]`, shallow |
-| `Merge(other)` / `MergeFunc(other, resolve)` | — |
+| `Merge(other)` / `MergeFunc(other, resolve)` | - |
 | `InvertBy(fn)` | `Map[V2, K]` |
 
 `Put` panics on a nil map, like the assignment it wraps. Build one with
@@ -173,7 +173,7 @@ random.
 | `OrderedSet()` | `*OrderedSet[T]`, in arbitrary order |
 | `Len()` / `IsEmpty()` / `Has(v)` | O(1) |
 | `Add(v)` / `Remove(v)` | `bool`, reporting whether it changed |
-| `Clear()` / `Clone()` | — / `Set[T]` |
+| `Clear()` / `Clone()` | - / `Set[T]` |
 | `Union` / `Intersect` / `Diff` / `SymDiff` | `Set[T]` |
 | `IsSubset` / `IsSuperset` / `IsDisjoint` | `bool` |
 
@@ -209,7 +209,7 @@ A set that iterates in first-seen order. Every read is safe on a nil receiver.
 | `Len()` / `IsEmpty()` / `Has(v)` / `IndexOf(v)` | O(1) |
 | `At(n)` | `*T`, nil out of range, a **copy** |
 | `Add(v)` / `Remove(v)` | `bool`; `Remove` is O(n) |
-| `Clear()` / `Clone()` | — / `*OrderedSet[T]` |
+| `Clear()` / `Clone()` | - / `*OrderedSet[T]` |
 | `Union` / `Intersect` / `Diff` / `SymDiff` | `*OrderedSet[T]`, receiver's order first |
 | `IsSubset` / `IsSuperset` / `IsDisjoint` | `bool` |
 | `SortBy(fn)` / `SortFunc(cmp)` / `Reverse()` | `*OrderedSet[T]`, in place |
@@ -242,7 +242,7 @@ A key/value pair, with exported `Key` and `Value`. `OrderedMap` stores its order
 | `Iter(*error)` / `Iter2(*error)` | `Iter[T]` / `Iter2[K, V]`, rangeable |
 | `Seq(*error)` / `Seq2(*error)` | the stdlib equivalent |
 | `Slice()` / `Native()` | `(Slice[T], error)` / `([]T, error)` (single-value only) |
-| `Keys()` / `Values()` | `IterX[K]` / `IterX[V]` — still fallible, so the abort survives |
+| `Keys()` / `Values()` | `IterX[K]` / `IterX[V]`, still fallible, so the abort survives |
 
 ## Operations
 
@@ -261,9 +261,9 @@ All lazy.
 | `Map` | `Iter*` | `Iter[U]`; on a pair stream it replaces both halves |
 | `MapX` | `Iter*` | callback returns `(U, error)`, lifting into the `X` family |
 | `MapKeys` / `MapValues` | `Iter2*` | replace one half; both callbacks see both halves |
-| `KeyBy` | `Iter1*` | `Iter2[K, T]` — enter the pair layer |
-| `Collapse` | `Iter2*` | `Iter[T]` — leave it |
-| `Pairs(i)` | func over `Iter2*` | `Iter[Entry[K, V]]` — leave it keeping both halves |
+| `KeyBy` | `Iter1*` | `Iter2[K, T]`: enter the pair layer |
+| `Collapse` | `Iter2*` | `Iter[T]`: leave it |
+| `Pairs(i)` | func over `Iter2*` | `Iter[Entry[K, V]]`: leave it keeping both halves |
 | `Enumerate` | `Iter1*` | `Iter2[int, T]`, numbering the stream |
 | `Zip(other)` | `Iter1*` | `Iter2[T, U]`, stopping at the shorter side |
 | `FlatMap` | `Iter1*` | callback returns an iterator per element |
@@ -401,7 +401,7 @@ type cannot be a method.**
 
 A fallible callback inside the `yield func(...) bool` protocol has nowhere to put its
 error. Written out, every fallible operation repeats the same out-of-band capture and
-merge — measured at 22 lines, about 45 times over. Hoisted into one unexported method
+merge, measured at 22 lines, about 45 times over. Hoisted into one unexported method
 per fallible type:
 
 ```go
@@ -484,7 +484,7 @@ This is argued from call-stack depth, not from measurement. See
 
 A callback gets one when **its result reaches the output**: `Map`, `MapKeys`,
 `MapValues`, `KeyBy`, `Collapse`, `Scan`, `Fold`, `FlatMap`, and every predicate that
-decides what survives — `Filter`, `TakeWhile`, `DropWhile`, `Find`, `Contains`,
+decides what survives: `Filter`, `TakeWhile`, `DropWhile`, `Find`, `Contains`,
 `Every`, `Index`, `CountBy`.
 
 It does not when it is a **key extractor used only internally**: `DedupBy`,
@@ -501,8 +501,8 @@ SumX(i.MapX(strconv.Atoi))                                    // fallible value
 
 ### State lives inside the returned closure
 
-Every lazy operation that carries state — `Take`, `Drop`, `DropWhile`, `Enumerate`,
-`Scan`, `DedupBy`, `Chunk`, `Window`, `Zip` — declares it **inside** the function it
+Every lazy operation that carries state (`Take`, `Drop`, `DropWhile`, `Enumerate`,
+`Scan`, `DedupBy`, `Chunk`, `Window`, `Zip`) declares it **inside** the function it
 returns, never beside it. An iterator is a function and may be called more than once;
 state one line too far up is a silent bug on the second iteration. This is enforced by
 a test, and three deliberate mutations were used to confirm the test catches it.
@@ -522,7 +522,7 @@ which one wins, so the API does not offer the choice.
 | `All(fn)` as a predicate | `All()` already means the pair iterator, so the predicate is `Every` |
 | `Clear` on `Slice` | a slice is a value; `Slice[T]{}` at the call site says it better |
 | `Grow` on `Map` / `Set` | Go offers no way to add capacity to a map once made; size with `make` |
-| `Merge` / `InvertBy` on `OrderedMap` | merging into an ordered map raises a question — do incoming keys append, or keep the other map's order — that should be answered deliberately, not silently |
+| `Merge` / `InvertBy` on `OrderedMap` | merging into an ordered map raises a question (do incoming keys append, or keep the other map's order?) that should be answered deliberately, not silently |
 | an `I` (index) variant of anything | `Enumerate()` turns any stream into a pair stream, which covers it once instead of forty times |
 | a `Collection[T]` interface | generic methods cannot appear in interfaces |
 
@@ -533,7 +533,7 @@ element. `OrderedMap.At` and `OrderedSet.At` return a **copy**: those types keep
 index keyed on the value, and writing a new key through a pointer into the order would
 leave the index describing something that is no longer there.
 
-`Find`, `MinBy` and `MaxBy` also return a pointer to a copy — an iterator has no
+`Find`, `MinBy` and `MaxBy` also return a pointer to a copy, since an iterator has no
 addressable source to point into.
 
 ### Delete on the ordered types is O(n)
@@ -545,7 +545,7 @@ loop over a large collection is quadratic. Rebuild with a `Filter` and
 ### Package layout: by operation, not by type
 
 The types live in `type_*.go`, one per type, holding the declaration, its conversions
-and its entry points — nothing else. Every operation lives in `op_*.go` grouped by
+and its entry points, nothing else. Every operation lives in `op_*.go` grouped by
 what it does, so all eight `Filter` and `FilterX` methods across all four iterator
 types sit in one 81-line file and the delegation between them is visible at once.
 Collection-only methods are in `struct_*.go`.
@@ -573,8 +573,8 @@ path suffix. Past `v1.0.0` that route closes: it would have had to be
 `.../go-slicest/v2`, in a `v2/` subdirectory with its own `go.mod`.
 
 The package is `collections` while the last path element is `go-collections`. That
-mismatch is conventional in Go — the `go-` prefix disambiguates the repository, not the
-package — and the compiler reads the package clause, not the path.
+mismatch is conventional in Go (the `go-` prefix disambiguates the repository, not the
+package), and the compiler reads the package clause, not the path.
 
 ## Migrating from v0.1
 
@@ -603,10 +603,10 @@ So `MapXI(s, fn)` is now `s.Values().Enumerate().MapX(fn)`, and the four functio
 | --- | --- |
 | `Map(s, fn)` | `s.Values().Map(fn)` |
 | `Filter(s, fn)` | `s.Values().Filter(fn)` |
-| `Find(s, fn)` | `s.Values().Find(fn)` — returns a pointer to a **copy**, not into `s` |
+| `Find(s, fn)` | `s.Values().Find(fn)`, which returns a pointer to a **copy**, not into `s` |
 | `Contains(s, fn)` / `ContainsValue` | `s.Values().Contains(fn)` / `ContainsValue(s.Values(), v)` |
 | `Index(s, fn)` / `IndexValue` | `s.Values().Index(fn)` / `IndexValue(s.Values(), v)` |
-| `Reduce(s, fn)` | `s.Values().Reduce(fn)` — **argument order changed**, see below |
+| `Reduce(s, fn)` | `s.Values().Reduce(fn)`: **argument order changed**, see below |
 | `ReduceD(s, init, fn)` | `s.Values().Fold(init, fn)` |
 | `Flatten(ss)` | `FlattenSlices(ss.Values())` |
 | `ToMap(s, fn)` | `s.MapBy(fn)` |
@@ -614,11 +614,11 @@ So `MapXI(s, fn)` is now `s.Values().Enumerate().MapX(fn)`, and the four functio
 | `MapKeys(m)` / `MapValues(m)` | `m.Keys()` / `m.Values()` |
 | `Deduplicate(s)` / `DeduplicateFunc(s, fn)` | `Dedup(s.Values())` / `s.Values().DedupBy(fn)` |
 | `Intersection(a, b)` | `CollectSet(a.Values()).Intersect(CollectSet(b.Values()))` |
-| `Unique(a, b)` | the same, with `SymDiff` — the old name meant symmetric difference |
+| `Unique(a, b)` | the same, with `SymDiff`; the old name meant symmetric difference |
 | `ParallelMap(s, fn, n)` | `s.ParallelMap(fn, n)` |
 
 **One breaking change that the compiler will not catch.** `Reduce` and `Fold` take the
-accumulator **first** — `fn(acc, t)` — matching `Scan`, the stdlib and every other
+accumulator **first**, `fn(acc, t)`, matching `Scan`, the stdlib and every other
 language's fold. The old `Reduce` took the element first, `fn(t, acc)`. When both are
 the same type, swapping them compiles and gives the wrong answer.
 
@@ -627,8 +627,8 @@ the same type, swapping them compiles and gives the wrong answer.
 Every operation has its own tests, and two shared conformance suites carry the
 invariants that have to hold everywhere.
 
-**`conformance_test.go`** registers each lazy operation configured as a pass-through —
-`Filter` accepting everything, `Map` applying identity — so the expected output is
+**`conformance_test.go`** registers each lazy operation configured as a pass-through
+(`Filter` accepting everything, `Map` applying identity), so the expected output is
 always the source. Around thirty table lines produce seventy-five subtests. Adding an
 operation should cost a line, not another six tests.
 
@@ -646,7 +646,7 @@ operation should cost a line, not another six tests.
 two more: an abort on the very first pull surfaces from every one of them, and a clean
 stream never invents an error.
 
-Both suites were checked by mutation — deliberately breaking one operation and
+Both suites were checked by mutation: deliberately breaking one operation and
 confirming the table fails.
 
 Three things the suites cannot cover, tested individually instead:
@@ -679,7 +679,7 @@ type_ordered_map.go
 type_ordered_set.go
 type_entry.go
 
-op_map.go               Map, MapX, MapKeys, MapValues  -- all four iterator types
+op_map.go               Map, MapX, MapKeys, MapValues (all four iterator types)
 op_filter.go            Filter, FilterX
 op_take.go              Take, Drop, TakeWhile, DropWhile
 op_dedup.go             DedupBy, CompactBy, Dedup, Compact
@@ -705,7 +705,7 @@ struct_map.go
 struct_set.go
 struct_ordered_map.go
 struct_ordered_set.go
-struct_setops.go        Union, Intersect, Diff, SymDiff, IsSubset  -- both set types
+struct_setops.go        Union, Intersect, Diff, SymDiff, IsSubset (both set types)
 
 parallel_map.go         ParallelMap and its X and C variants
 parallel_filter.go
@@ -721,7 +721,7 @@ guessed, and functions run simple to complex within a file.
 
 - **The parallel family has never run under the race detector.** `-race` needs cgo and
   a C compiler. The tests pass repeatedly, including thirty consecutive runs of the
-  parallel file, and the concurrency is a direct port of the previous version's — but
+  parallel file, and the concurrency is a direct port of the previous version's, but
   repetition is not the race detector. Run `CGO_ENABLED=1 go test -race ./...` on a
   machine with gcc.
 - **Nothing is benchmarked.** The direct-versus-delegated decision for lazy operations

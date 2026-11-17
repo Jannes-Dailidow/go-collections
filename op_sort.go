@@ -201,8 +201,8 @@ func (s Slice[T]) Reverse() Slice[T] {
 // SortBy rewrites the insertion order by fn and returns the map, so it can be
 // chained. Stable, and safe on a nil receiver.
 //
-// After this the order is no longer insertion order. Everything positional --
-// [OrderedMap.At], [OrderedMap.IndexOf], [OrderedMap.Backward] -- follows the new one.
+// After this the order is no longer insertion order. Everything positional
+// ([OrderedMap.At], [OrderedMap.IndexOf], [OrderedMap.Backward]) follows the new one.
 func (m *OrderedMap[K, V]) SortBy[K2 cmp.Ordered](fn func(K, V) K2) *OrderedMap[K, V] {
 	return m.SortFunc(func(a, b Entry[K, V]) int {
 		return cmp.Compare(fn(a.Key, a.Value), fn(b.Key, b.Value))

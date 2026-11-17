@@ -7,8 +7,8 @@ import (
 
 // Every lazy operation has to hold the same handful of invariants on every iterator
 // type. Rather than assert them once per method, each operation is registered here
-// configured as a pass-through -- Filter accepting everything, Map applying identity
-// -- so the expected output is always the source. Adding an operation should mean
+// configured as a pass-through (Filter accepting everything, Map applying identity),
+// so the expected output is always the source. Adding an operation should mean
 // adding a line to a table, not writing another six tests.
 //
 // The invariants:

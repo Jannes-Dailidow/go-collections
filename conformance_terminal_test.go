@@ -11,7 +11,7 @@ import (
 // here, which is the mistake this table exists to catch.
 //
 // The source aborts before yielding anything, because a short-circuiting operation
-// that stops before reaching an abort is right not to report it -- see
+// that stops before reaching an abort is right not to report it; see
 // TestTakeBeforeAnAbortSeesNoError.
 var terminalOps = []struct {
 	name string

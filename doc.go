@@ -3,8 +3,8 @@
 //
 // # Layers
 //
-// Five collections -- [Slice], [Map], [Set], [OrderedMap] and [OrderedSet] -- and
-// four iterator types -- [Iter], [Iter2], [IterX] and [Iter2X]. The collections
+// Five collections ([Slice], [Map], [Set], [OrderedMap] and [OrderedSet]) and
+// four iterator types ([Iter], [Iter2], [IterX] and [Iter2X]). The collections
 // carry only what they can do better than a generic iterator: O(1) lookup, set
 // algebra and positional access. Every other operation lives on the iterator types,
 // one call away through Values, All or Keys.
@@ -38,7 +38,7 @@
 // s.Values().SetBy(fn).
 //
 // A method also cannot return its own generic type wrapped around its own parameter,
-// because the compiler then chases instantiations without end -- a Chunk method on
+// because the compiler then chases instantiations without end: a Chunk method on
 // Iter[T] returning Iter[Slice[T]] needs Iter[Slice[Slice[T]]], and so on. That
 // accounts for [Chunk], [Window], [GroupBy], [Pairs] and [Flatten]. A free function
 // is only instantiated where it is called, so it never forms the cycle. Anything
@@ -47,7 +47,7 @@
 //
 // # Implementation
 //
-// Terminal operations -- Slice, Collect*, Find, Reduce -- are written once on the
+// Terminal operations (Slice, Collect*, Find, Reduce) are written once on the
 // fallible type, and the infallible variant discards a nil error. [Iter.Slice] is
 // the model.
 //
