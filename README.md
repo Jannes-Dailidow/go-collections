@@ -643,7 +643,7 @@ operation should cost a line, not another six tests.
 | An empty source yields nothing | |
 | It can be iterated twice | state kept beside the returned closure instead of inside it |
 
-**`conformance_terminal_test.go`** registers thirty-five terminal operations against
+**`conformance_terminal_test.go`** registers thirty-seven terminal operations against
 two more: an abort on the very first pull surfaces from every one of them, and a clean
 stream never invents an error.
 

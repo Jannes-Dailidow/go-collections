@@ -21,6 +21,7 @@ var terminalOps = []struct {
 	{"Native", func(i IterX[int]) error { _, err := i.Native(); return err }},
 	{"Each", func(i IterX[int]) error { return i.Each(func(int) {}) }},
 	{"EachX", func(i IterX[int]) error { return i.EachX(func(int) error { return nil }) }},
+	{"Drain", func(i IterX[int]) error { return i.Drain() }},
 	{"Find", func(i IterX[int]) error {
 		_, err := i.Find(func(int) bool { return true })
 		return err
@@ -83,6 +84,7 @@ var terminalPairOps = []struct {
 	{"EachX", func(i Iter2X[int, int]) error {
 		return i.EachX(func(int, int) error { return nil })
 	}},
+	{"Drain", func(i Iter2X[int, int]) error { return i.Drain() }},
 	{"Find", func(i Iter2X[int, int]) error {
 		_, err := i.Find(func(int, int) bool { return true })
 		return err

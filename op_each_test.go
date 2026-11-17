@@ -64,6 +64,31 @@ func TestPairEachXStopsAtTheFirstError(t *testing.T) {
 	}
 }
 
+func TestDrainRunsTheSideEffectsOfEveryElement(t *testing.T) {
+	var seen []int
+	ints(4).Tap(func(v int) { seen = append(seen, v) }).Drain()
+	assertInts(t, seen, 0, 1, 2, 3)
+}
+
+func TestDrainOnAFallibleStreamReturnsTheAbort(t *testing.T) {
+	var seen int
+	err := abortAt(2).Tap(func(int) { seen++ }).Drain()
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+	if seen != 2 {
+		t.Fatalf("want the 2 elements before the abort, saw %d", seen)
+	}
+}
+
+func TestPairDrainRunsTheSideEffectsOfEveryPair(t *testing.T) {
+	var n int
+	pairs(3).Tap(func(int, int) { n++ }).Drain()
+	if n != 3 {
+		t.Fatalf("want 3, got %d", n)
+	}
+}
+
 func TestTapSeesEveryElementAndChangesNothing(t *testing.T) {
 	var seen []int
 	got := ints(4).Tap(func(v int) { seen = append(seen, v) }).Native()
@@ -98,5 +123,57 @@ func TestPairTapSeesEveryPair(t *testing.T) {
 	got := CollectMap(pairs(3).Tap(func(int, int) { n++ }))
 	if len(got) != 3 || n != 3 {
 		t.Fatalf("got %v and %d taps", got, n)
+	}
+}
+
+func TestTapXStopsAtTheFirstError(t *testing.T) {
+	var seen, passed int
+	err := ints(6).
+		TapX(func(v int) error {
+			seen++
+			if v == 2 {
+				return errBoom
+			}
+			return nil
+		}).
+		Each(func(int) { passed++ })
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+	if seen != 3 || passed != 2 {
+		t.Fatalf("must stop at the failing element, saw %d and passed %d", seen, passed)
+	}
+}
+
+func TestTapXThenDrainCarriesOneError(t *testing.T) {
+	var written []int
+	err := ints(4).
+		TapX(func(v int) error {
+			written = append(written, v)
+			return nil
+		}).
+		Drain()
+	if err != nil {
+		t.Fatalf("want no error, got %v", err)
+	}
+	assertInts(t, written, 0, 1, 2, 3)
+}
+
+func TestPairTapXStopsAtTheFirstError(t *testing.T) {
+	var seen int
+	err := pairs(6).
+		TapX(func(k, _ int) error {
+			seen++
+			if k == 2 {
+				return errBoom
+			}
+			return nil
+		}).
+		Drain()
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+	if seen != 3 {
+		t.Fatalf("must stop at the failing pair, saw %d", seen)
 	}
 }

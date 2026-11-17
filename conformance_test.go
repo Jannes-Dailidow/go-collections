@@ -140,6 +140,7 @@ var fallibleOps = []struct {
 		return i.DropWhileX(func(int) (bool, error) { return false, nil })
 	}},
 	{"Tap", func(i IterX[int]) IterX[int] { return i.Tap(func(int) {}) }},
+	{"TapX", func(i IterX[int]) IterX[int] { return i.TapX(func(int) error { return nil }) }},
 	{"DedupBy", func(i IterX[int]) IterX[int] { return i.DedupBy(func(v int) int { return v }) }},
 	{"CompactBy", func(i IterX[int]) IterX[int] {
 		return i.CompactBy(func(v int) int { return v + 1 })
@@ -203,6 +204,18 @@ var liftingOps = []struct {
 					return false, errBoom
 				}
 				return true, nil
+			})
+		},
+	},
+	{
+		"TapX",
+		func(i Iter[int]) IterX[int] { return i.TapX(func(int) error { return nil }) },
+		func(i Iter[int]) IterX[int] {
+			return i.TapX(func(v int) error {
+				if v == 2 {
+					return errBoom
+				}
+				return nil
 			})
 		},
 	},
@@ -286,6 +299,9 @@ var falliblePairOps = []struct {
 		return i.DropWhileX(func(int, int) (bool, error) { return false, nil })
 	}},
 	{"Tap", func(i Iter2X[int, int]) Iter2X[int, int] { return i.Tap(func(int, int) {}) }},
+	{"TapX", func(i Iter2X[int, int]) Iter2X[int, int] {
+		return i.TapX(func(int, int) error { return nil })
+	}},
 	{"DedupBy", func(i Iter2X[int, int]) Iter2X[int, int] {
 		return i.DedupBy(func(k, _ int) int { return k })
 	}},
