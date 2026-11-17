@@ -270,7 +270,7 @@ All lazy.
 | `Flatten(i)` / `FlattenSlices(i)` | funcs | concatenate a stream of streams or of slices |
 | `Scan` | `Iter1*` | the running accumulator, one value per element |
 | `Chunk(i, n)` / `Window(i, n)` | funcs over `Iter1*` | `Iter[Slice[T]]`, partitioning or sliding |
-| `Tap` | `Iter*` | a side effect per element, passed through |
+| `Tap` / `TapX` | `Iter*` | a side effect per element, passed through |
 
 ### Select
 
@@ -303,6 +303,7 @@ return.
 | Operation | On | Notes |
 | --------- | -- | ----- |
 | `Each` / `EachX` | `Iter*` | the plain consumer |
+| `Drain` | `Iter*` | runs the stream for its side effects; on the `X` types returns the abort |
 | `Find` / `FindLast` | `Iter*` | `*T`, or `*Entry[K, V]` on a pair stream. `Find` short-circuits |
 | `First` / `Last` | `Iter*` | `Last` drains |
 | `Index` / `IndexValue(i, v)` | `Iter1*` | position in the stream, `-1` when absent |
@@ -687,7 +688,7 @@ op_pair.go              KeyBy, Collapse, Enumerate, Zip, Pairs
 op_flatten.go           FlatMap, Flatten, FlattenSlices
 op_chunk.go             Chunk, Window
 op_scan.go              Scan
-op_each.go              Each, EachX, Tap
+op_each.go              Each, EachX, Drain, Tap, TapX
 op_sort.go              SortBy, SortFunc, Reverse
 op_group.go             GroupBy, GroupByOrdered, Partition
 op_find.go              Find, FindLast, First, Last
