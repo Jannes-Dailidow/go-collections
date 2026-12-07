@@ -44,6 +44,7 @@ output checked with the rest of the suite.
 - [Conventions](#conventions): the naming rules, and the `X` suffix
 - [Types](#types): the nine types and their entry points
 - [Operations](#operations): the full surface, by category
+- [JSON](#json): how the collections encode
 - [Technical decisions](#technical-decisions): why it is shaped this way
 - [Migrating from v0.1](#migrating-from-v01)
 - [Testing](#testing)
@@ -176,6 +177,7 @@ random.
 | `Clear()` / `Clone()` | - / `Set[T]` |
 | `Union` / `Intersect` / `Diff` / `SymDiff` | `Set[T]` |
 | `IsSubset` / `IsSuperset` / `IsDisjoint` | `bool` |
+| `MarshalJSON` / `UnmarshalJSON` | a JSON array, in no particular order |
 
 ### OrderedMap[K, V]
 
@@ -195,6 +197,7 @@ keeps its original position. Every read is safe on a nil receiver.
 | `Put(k, v)` / `Delete(k)` / `Clear()` | `Delete` is O(n) |
 | `Clone()` | `*OrderedMap[K, V]` |
 | `SortBy(fn)` / `SortFunc(cmp)` / `Reverse()` | `*OrderedMap[K, V]`, in place |
+| `MarshalJSON` / `UnmarshalJSON` | a JSON object, in insertion order |
 
 ### OrderedSet[T]
 
@@ -213,6 +216,7 @@ A set that iterates in first-seen order. Every read is safe on a nil receiver.
 | `Union` / `Intersect` / `Diff` / `SymDiff` | `*OrderedSet[T]`, receiver's order first |
 | `IsSubset` / `IsSuperset` / `IsDisjoint` | `bool` |
 | `SortBy(fn)` / `SortFunc(cmp)` / `Reverse()` | `*OrderedSet[T]`, in place |
+| `MarshalJSON` / `UnmarshalJSON` | a JSON array, in first-seen order |
 
 ### Entry[K, V]
 
@@ -340,6 +344,26 @@ The `X` forms return the first error and discard the partial result; it also can
 work not yet started. The `XC` forms take a `context.Context` and pass each call a
 context cancelled by that first error. The callback runs on many goroutines at once
 and nothing here synchronizes what it touches.
+
+## JSON
+
+`Slice` and `Map` are named Go types and encode as the slice and map beneath them.
+The other three implement `json.Marshaler` and `json.Unmarshaler`, which
+`encoding/json` and `encoding/json/v2` both honor:
+
+| Type | Encodes as |
+| ---- | ---------- |
+| `Set[T]` | an array, in no particular order: a set has none. Sort first, or use an `OrderedSet`, when the output has to be stable |
+| `*OrderedSet[T]` | an array, in first-seen order |
+| `*OrderedMap[K, V]` | an object, in insertion order, which a plain map cannot give you |
+
+`OrderedMap` keys follow `encoding/json`'s rules for map keys: string kinds as they
+are, then `encoding.TextMarshaler`, then integers in decimal. Anything else is an
+error. Decoding replaces the contents, keeps the document's order, and treats `null`
+as a no-op. An empty collection encodes as `[]` or `{}`, a nil pointer as `null`.
+
+The methods on the ordered types have pointer receivers, as everything else on them
+does, so keep them as pointers in the structs you encode.
 
 ## Technical decisions
 
@@ -711,6 +735,8 @@ struct_setops.go        Union, Intersect, Diff, SymDiff, IsSubset (both set type
 parallel_map.go         ParallelMap and its X and C variants
 parallel_filter.go
 parallel_each.go
+
+json.go                 MarshalJSON / UnmarshalJSON for Set, OrderedSet, OrderedMap
 ```
 
 Conventions carried over from the previous version and still followed: a variable

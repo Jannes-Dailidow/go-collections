@@ -1,6 +1,7 @@
 package collections_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"strconv"
 
@@ -77,4 +78,20 @@ func Example_collections() {
 
 	fmt.Println(teams.Native(), teams.Has("platform"), teams.IndexOf("platform"))
 	// Output: [analytics platform] true 1
+}
+
+// An OrderedMap encodes its members in insertion order, so a grouping keeps its order
+// through to a response body.
+func Example_json() {
+	byTeam := collections.GroupByOrdered(people().Values(), func(u user) string {
+		return u.Team
+	})
+	names := collections.CollectOrderedMap(byTeam.All().MapValues(
+		func(_ string, us collections.Slice[user]) []string {
+			return us.Values().Map(func(u user) string { return u.Name }).Native()
+		},
+	))
+	data, _ := json.Marshal(names)
+	fmt.Println(string(data))
+	// Output: {"analytics":["Ada","Cyd"],"platform":["Bob","Dot"]}
 }
