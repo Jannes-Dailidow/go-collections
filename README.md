@@ -288,7 +288,8 @@ All lazy, all shape-preserving.
 | --------- | -- | ----- |
 | `Filter` / `FilterX` | `Iter*` | |
 | `Take(n)` / `Drop(n)` | `Iter*` | `Drop(10).Take(5)` paginates without materializing |
-| `TakeWhile` / `DropWhile` | `Iter*` | with `X` forms |
+| `TakeWhile` / `DropWhile` | `Iter*` | |
+| `TakeWhileX` / `DropWhileX` | `Iter*` | callback returns `(bool, error)`, lifting into the `X` family |
 | `DedupBy` | `Iter*` | first occurrence wins |
 | `Dedup(i)` / `Compact(i)` | funcs over `Iter1*` | need `T comparable`; `CompactBy` is the method form |
 
@@ -739,24 +740,24 @@ type_ordered_map.go
 type_ordered_set.go
 type_entry.go
 
-op_map.go               Map, MapX, MapKeys, MapValues (all four iterator types)
+op_map.go               Map, MapX, MapKeys, MapKeysX, MapValues, MapValuesX (all four iterator types)
 op_filter.go            Filter, FilterX
-op_take.go              Take, Drop, TakeWhile, DropWhile
-op_dedup.go             DedupBy, CompactBy, Dedup, Compact
-op_pair.go              KeyBy, Collapse, Enumerate, Zip, Pairs
-op_flatten.go           FlatMap, Flatten, FlattenX, FlattenSlices, FlattenSlicesX
-op_chunk.go             Chunk, Window
-op_scan.go              Scan
+op_take.go              Take, Drop, TakeWhile, TakeWhileX, DropWhile, DropWhileX
+op_dedup.go             DedupBy, CompactBy, Dedup, DedupX, Compact, CompactX
+op_pair.go              KeyBy, KeyByX, Collapse, CollapseX, Enumerate, Zip, Pairs, PairsX
+op_flatten.go           FlatMap, FlatMapX, Flatten, FlattenX, FlattenSlices, FlattenSlicesX
+op_chunk.go             Chunk, ChunkX, Window, WindowX
+op_scan.go              Scan, ScanX
 op_each.go              Each, EachX, Drain, Tap, TapX
 op_sort.go              SortBy, SortFunc, Reverse
-op_group.go             GroupBy, GroupByOrdered, Partition
-op_find.go              Find, FindLast, First, Last
-op_index.go             Index, IndexValue
-op_contains.go          Contains, ContainsValue, Every
-op_count.go             Count, CountBy, IsEmpty
-op_reduce.go            Reduce, Fold
-op_minmax.go            MinBy, MaxBy, Min, Max
-op_sum.go               SumBy, Sum
+op_group.go             GroupBy, GroupByX, GroupByOrdered, GroupByOrderedX, Partition, PartitionX
+op_find.go              Find, FindX, FindLast, FindLastX, First, Last
+op_index.go             Index, IndexX, IndexValue, IndexValueX
+op_contains.go          Contains, ContainsX, ContainsValue, ContainsValueX, Every, EveryX
+op_count.go             Count, CountBy, CountByX, IsEmpty
+op_reduce.go            Reduce, ReduceX, Fold, FoldX
+op_minmax.go            MinBy, MaxBy, Min, MinX, Max, MaxX
+op_sum.go               SumBy, Sum, SumX
 op_equal.go             EqualBy
 op_collect.go           SetBy, MapBy
 
@@ -767,9 +768,9 @@ struct_ordered_map.go
 struct_ordered_set.go
 struct_setops.go        Union, Intersect, Diff, SymDiff, IsSubset (both set types)
 
-parallel_map.go         ParallelMap and its X and C variants
-parallel_filter.go
-parallel_each.go
+parallel_map.go         ParallelMap, ParallelMapX, ParallelMapXC
+parallel_filter.go      ParallelFilter, ParallelFilterX, ParallelFilterXC
+parallel_each.go        ParallelEach, ParallelEachX, ParallelEachXC
 
 json.go                 MarshalJSON / UnmarshalJSON for Set, OrderedSet, OrderedMap
 ```
