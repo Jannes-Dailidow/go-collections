@@ -16,9 +16,18 @@ func Flatten[T any](i Iter[Iter[T]]) Iter[T] {
 	}
 }
 
+// FlattenX is the fallible counterpart of [Flatten]. An abort from the outer stream
+// or from any inner one aborts the result.
+func FlattenX[T any](i IterX[IterX[T]]) IterX[T] {
+	return i.FlatMapX(func(inner IterX[T]) (IterX[T], error) {
+		return inner, nil
+	})
+}
+
 // FlattenSlices concatenates a stream of slices, which is the shape that turns up
-// when a Map produced one slice per element. Lazy.
-func FlattenSlices[T any](i Iter[Slice[T]]) Iter[T] {
+// when a Map produced one slice per element. S is any slice type, so a stream of
+// plain []T needs no conversion to [Slice] first. Lazy.
+func FlattenSlices[S ~[]T, T any](i Iter[S]) Iter[T] {
 	return func(yield func(T) bool) {
 		for inner := range i {
 			for _, t := range inner {
@@ -27,6 +36,20 @@ func FlattenSlices[T any](i Iter[Slice[T]]) Iter[T] {
 				}
 			}
 		}
+	}
+}
+
+// FlattenSlicesX is the fallible counterpart of [FlattenSlices].
+func FlattenSlicesX[S ~[]T, T any](i IterX[S]) IterX[T] {
+	return func(yield func(T) bool) error {
+		return i(func(inner S) bool {
+			for _, t := range inner {
+				if !yield(t) {
+					return false
+				}
+			}
+			return true
+		})
 	}
 }
 

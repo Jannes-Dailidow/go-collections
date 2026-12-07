@@ -45,6 +45,7 @@ output checked with the rest of the suite.
 - [Types](#types): the nine types and their entry points
 - [Operations](#operations): the full surface, by category
 - [JSON](#json): how the collections encode
+- [Using with Laravel for Go](#using-with-laravel-for-go): the `iter.Seq2[T, error]` bridge
 - [Technical decisions](#technical-decisions): why it is shaped this way
 - [Migrating from v0.1](#migrating-from-v01)
 - [Testing](#testing)
@@ -245,6 +246,8 @@ A key/value pair, with exported `Key` and `Value`. `OrderedMap` stores its order
 | ------ | ------- |
 | `Iter(*error)` / `Iter2(*error)` | `Iter[T]` / `Iter2[K, V]`, rangeable |
 | `Seq(*error)` / `Seq2(*error)` | the stdlib equivalent |
+| `FromSeqErr(iter.Seq2[T, error])` | `IterX[T]`, from the error-per-element convention |
+| `SeqErr()` | `iter.Seq2[T, error]`, the abort as one final pair (single-value only) |
 | `Slice()` / `Native()` | `(Slice[T], error)` / `([]T, error)` (single-value only) |
 | `Keys()` / `Values()` | `IterX[K]` / `IterX[V]`, still fallible, so the abort survives |
 
@@ -271,7 +274,8 @@ All lazy.
 | `Enumerate` | `Iter1*` | `Iter2[int, T]`, numbering the stream |
 | `Zip(other)` | `Iter1*` | `Iter2[T, U]`, stopping at the shorter side |
 | `FlatMap` | `Iter1*` | callback returns an iterator per element |
-| `Flatten(i)` / `FlattenSlices(i)` | funcs | concatenate a stream of streams or of slices |
+| `Flatten(i)` / `FlattenX(i)` | funcs over `Iter1*` | concatenate a stream of streams |
+| `FlattenSlices(i)` / `FlattenSlicesX(i)` | funcs over `Iter1*` | concatenate a stream of slices, of any slice type |
 | `Scan` | `Iter1*` | the running accumulator, one value per element |
 | `Chunk(i, n)` / `Window(i, n)` | funcs over `Iter1*` | `Iter[Slice[T]]`, partitioning or sliding |
 | `Tap` / `TapX` | `Iter*` | a side effect per element, passed through |
@@ -364,6 +368,37 @@ as a no-op. An empty collection encodes as `[]` or `{}`, a nil pointer as `null`
 
 The methods on the ordered types have pointer receivers, as everything else on them
 does, so keep them as pointers in the structs you encode.
+
+## Using with Laravel for Go
+
+[Laravel for Go](https://github.com/laravel/go) returns `[]T` from its bulk reads
+and `iter.Seq2[T, error]` from its streaming ones (`LazyByID`, `Cursor`, `db.Cursor`,
+`storage.Files`), with an error arriving once, beside a zero value, as the last pair.
+`ChunkByID` and `Chunk` return pages as `iter.Seq2[[]T, error]`. `web.StreamJSON`
+takes the same shape back. The package needs no import of the framework and nothing
+to register; two conversions do the work at the boundary:
+
+```go
+// stream rows, transform them, and stream them out
+posts := collections.FromSeqErr(model.Query[Post]().LazyByID(r, 500))
+return web.StreamJSON(posts.Filter(isPublished).Map(toSummary).SeqErr())
+
+// pages of rows become one stream of rows
+rows := collections.FlattenSlicesX(collections.FromSeqErr(q.ChunkByID(ctx, 1000)))
+
+// grouping keeps its order through to the response body
+byAuthor := collections.GroupByOrdered(collections.Slice[Post](list).Values(), authorOf)
+return web.JSON(byAuthor)
+```
+
+Paginators take `[]T`, which `Native()` hands back; for mapping the items of a page
+the framework's own `Paginator.Map` is enough. An infallible `Iter` converts with
+`i.X().SeqErr()`.
+
+The conversion keeps the guarantees of the `X` family. `FromSeqErr` stops at the first
+error and drops the zero value that came with it, so a consumer that forgets to check
+cannot process a placeholder row. `SeqErr` never sends an error pair after a consumer
+`break`.
 
 ## Technical decisions
 
@@ -709,7 +744,7 @@ op_filter.go            Filter, FilterX
 op_take.go              Take, Drop, TakeWhile, DropWhile
 op_dedup.go             DedupBy, CompactBy, Dedup, Compact
 op_pair.go              KeyBy, Collapse, Enumerate, Zip, Pairs
-op_flatten.go           FlatMap, Flatten, FlattenSlices
+op_flatten.go           FlatMap, Flatten, FlattenX, FlattenSlices, FlattenSlicesX
 op_chunk.go             Chunk, Window
 op_scan.go              Scan
 op_each.go              Each, EachX, Drain, Tap, TapX

@@ -2,6 +2,7 @@ package collections_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 
@@ -78,6 +79,34 @@ func Example_collections() {
 
 	fmt.Println(teams.Native(), teams.Has("platform"), teams.IndexOf("platform"))
 	// Output: [analytics platform] true 1
+}
+
+// Frameworks and drivers often stream as iter.Seq2[T, error], with a failure arriving
+// once as the last pair. FromSeqErr brings such a stream in, SeqErr hands one back.
+func Example_seqErr() {
+	// stands in for a database cursor whose connection drops after two rows
+	rows := func(yield func(user, error) bool) {
+		for _, u := range people()[:2] {
+			if !yield(u, nil) {
+				return
+			}
+		}
+		yield(user{}, errors.New("connection lost"))
+	}
+
+	names := collections.FromSeqErr(rows).Map(func(u user) string { return u.Name })
+	for name, err := range names.SeqErr() {
+		if err != nil {
+			fmt.Println("error:", err)
+			break
+		}
+		fmt.Println(name)
+	}
+
+	// Output:
+	// Ada
+	// Bob
+	// error: connection lost
 }
 
 // An OrderedMap encodes its members in insertion order, so a grouping keeps its order

@@ -114,6 +114,9 @@ var plainOps = []struct {
 	{"DedupBy", func(i Iter[int]) Iter[int] { return i.DedupBy(func(v int) int { return v }) }},
 	// v+1 is never the zero value, so nothing is compacted away
 	{"CompactBy", func(i Iter[int]) Iter[int] { return i.CompactBy(func(v int) int { return v + 1 }) }},
+	{"FlattenSlices", func(i Iter[int]) Iter[int] {
+		return FlattenSlices(i.Map(func(v int) []int { return []int{v} }))
+	}},
 }
 
 // fallibleOps are pass-through operations on an already-fallible stream.
@@ -145,6 +148,14 @@ var fallibleOps = []struct {
 	{"CompactBy", func(i IterX[int]) IterX[int] {
 		return i.CompactBy(func(v int) int { return v + 1 })
 	}},
+	{"FlattenX", func(i IterX[int]) IterX[int] {
+		return FlattenX(i.Map(func(v int) IterX[int] { return Slice[int]{v}.Values().X() }))
+	}},
+	{"FlattenSlicesX", func(i IterX[int]) IterX[int] {
+		return FlattenSlicesX(i.Map(func(v int) []int { return []int{v} }))
+	}},
+	// through the iter.Seq2[T, error] convention and back
+	{"FromSeqErr", func(i IterX[int]) IterX[int] { return FromSeqErr(i.SeqErr()) }},
 }
 
 // liftingOps take an infallible stream into the fallible family. Each is registered

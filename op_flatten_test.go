@@ -110,3 +110,61 @@ func TestFlatMapOnAFallibleStream(t *testing.T) {
 	}
 	assertInts(t, got, 0, 0, 1, 1)
 }
+
+func TestFlattenSlicesTakesPlainSlices(t *testing.T) {
+	src := Slice[[]int]{{1, 2}, nil, {3}}
+	assertInts(t, FlattenSlices(src.Values()).Native(), 1, 2, 3)
+}
+
+func TestFlattenXPropagatesAnInnerAbort(t *testing.T) {
+	outer := Slice[IterX[int]]{ints(2).X(), abortAt(1), ints(5).X()}.Values().X()
+	_, err := FlattenX(outer).Native()
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+
+	var seen []int
+	for v := range FlattenX(outer).Iter(&err) {
+		seen = append(seen, v)
+	}
+	assertInts(t, seen, 0, 1, 0)
+}
+
+func TestFlattenXPropagatesAnOuterAbort(t *testing.T) {
+	outer := abortAt(2).Map(func(v int) IterX[int] { return ints(v + 1).X() })
+	_, err := FlattenX(outer).Native()
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+}
+
+func TestFlattenXSkipsEmptyInnerStreams(t *testing.T) {
+	outer := Slice[IterX[int]]{ints(0).X(), ints(2).X(), ints(0).X()}.Values().X()
+	got, err := FlattenX(outer).Native()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	assertInts(t, got, 0, 1)
+}
+
+// The shape of a chunked database query: pages of rows, which may fail mid-way.
+func TestFlattenSlicesXTurnsPagesIntoRows(t *testing.T) {
+	pages := func(yield func([]int, error) bool) {
+		if !yield([]int{1, 2}, nil) {
+			return
+		}
+		if !yield([]int{3}, nil) {
+			return
+		}
+		yield(nil, errBoom)
+	}
+	var seen []int
+	var err error
+	for v := range FlattenSlicesX(FromSeqErr(pages)).Iter(&err) {
+		seen = append(seen, v)
+	}
+	assertInts(t, seen, 1, 2, 3)
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+}

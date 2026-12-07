@@ -110,3 +110,74 @@ func TestOrderedSetIsNilSafe(t *testing.T) {
 		t.Fatal("a nil OrderedSet must convert to nil")
 	}
 }
+
+func TestSeqErrYieldsTheErrorOnceWithAZeroValue(t *testing.T) {
+	var values []int
+	var errs []error
+	for v, err := range abortAt(2).SeqErr() {
+		values = append(values, v)
+		errs = append(errs, err)
+	}
+	assertInts(t, values, 0, 1, 0)
+	if errs[0] != nil || errs[1] != nil || !errors.Is(errs[2], errBoom) {
+		t.Fatalf("want nil, nil, errBoom, got %v", errs)
+	}
+}
+
+func TestSeqErrBreakYieldsNoErrorPair(t *testing.T) {
+	// The source ignores the stop and reports an abort anyway; SeqErr must not call
+	// yield again after the consumer broke.
+	rude := IterX[int](func(yield func(int) bool) error {
+		yield(0)
+		return errBoom
+	})
+	var n int
+	for range rude.SeqErr() {
+		n++
+		break
+	}
+	if n != 1 {
+		t.Fatalf("want 1 element, got %d", n)
+	}
+}
+
+func TestSeqErrOnACleanStreamHasNoErrorPair(t *testing.T) {
+	var n int
+	for _, err := range ints(3).X().SeqErr() {
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		n++
+	}
+	if n != 3 {
+		t.Fatalf("want 3 pairs, got %d", n)
+	}
+}
+
+func TestFromSeqErrStopsAtTheFirstErrorAndDropsItsValue(t *testing.T) {
+	// Yields a value together with the error, and then keeps going: neither the
+	// value nor anything after it may come through.
+	seq := func(yield func(int, error) bool) {
+		if !yield(1, nil) {
+			return
+		}
+		if !yield(99, errBoom) {
+			return
+		}
+		yield(2, nil)
+	}
+	got, err := FromSeqErr(seq).Native()
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("want errBoom, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("an abort must discard the partial result, got %v", got)
+	}
+
+	var seen []int
+	var e error
+	for v := range FromSeqErr(seq).Iter(&e) {
+		seen = append(seen, v)
+	}
+	assertInts(t, seen, 1)
+}
