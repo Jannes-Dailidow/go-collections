@@ -119,7 +119,8 @@ for v := range stream.Iter(&err) {
 if err != nil { /* ... */ }
 ```
 
-A nil pointer discards the error.
+Every run stores its outcome, nil included, so `err` always describes the last
+range: a clean rerun clears an earlier abort. A nil pointer discards the error.
 
 ## Types
 

@@ -4,10 +4,12 @@ import "iter"
 
 type IterX[T any] func(yield func(T) bool) error
 
+// Iter makes the stream rangeable. Every run stores its outcome in *err, nil
+// included, so after a range it reports that range alone. A nil err discards it.
 func (i IterX[T]) Iter(err *error) Iter[T] {
 	return func(yield func(T) bool) {
 		e := i(yield)
-		if e != nil && err != nil {
+		if err != nil {
 			*err = e
 		}
 	}

@@ -181,3 +181,19 @@ func TestFromSeqErrStopsAtTheFirstErrorAndDropsItsValue(t *testing.T) {
 	}
 	assertInts(t, seen, 1)
 }
+
+func TestIterXCleanRunClearsAnEarlierError(t *testing.T) {
+	err := errBoom
+	for range ints(3).X().Iter(&err) {
+	}
+	if err != nil {
+		t.Fatalf("a clean run must reset err, got %v", err)
+	}
+
+	err = errBoom
+	for range pairs(3).X().Iter2(&err) {
+	}
+	if err != nil {
+		t.Fatalf("a clean run must reset err, got %v", err)
+	}
+}

@@ -4,10 +4,12 @@ import "iter"
 
 type Iter2X[K, V any] func(yield func(K, V) bool) error
 
+// Iter2 makes the stream rangeable. Every run stores its outcome in *err, nil
+// included, so after a range it reports that range alone. A nil err discards it.
 func (i Iter2X[K, V]) Iter2(err *error) Iter2[K, V] {
 	return func(yield func(K, V) bool) {
 		e := i(yield)
-		if e != nil && err != nil {
+		if err != nil {
 			*err = e
 		}
 	}
