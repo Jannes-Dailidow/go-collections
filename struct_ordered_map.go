@@ -1,5 +1,7 @@
 package collections
 
+import "maps"
+
 // Len returns the number of pairs. O(1), and safe on a nil receiver.
 func (m *OrderedMap[K, V]) Len() int {
 	if m == nil {
@@ -129,8 +131,6 @@ func (m *OrderedMap[K, V]) Clone() *OrderedMap[K, V] {
 		index: make(map[K]int, len(m.index)),
 	}
 	copy(result.order, m.order)
-	for key, pos := range m.index {
-		result.index[key] = pos
-	}
+	maps.Copy(result.index, m.index)
 	return result
 }

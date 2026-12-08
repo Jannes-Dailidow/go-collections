@@ -36,8 +36,8 @@ func (i Iter[T]) SortFunc(compare func(a, b T) int) Iter[T] {
 func (i Iter[T]) Reverse() Iter[T] {
 	return func(yield func(T) bool) {
 		result := i.Slice()
-		for n := len(result) - 1; n >= 0; n-- {
-			if !yield(result[n]) {
+		for _, r := range slices.Backward(result) {
+			if !yield(r) {
 				return
 			}
 		}
@@ -75,8 +75,8 @@ func (i Iter2[K, V]) Reverse() Iter2[K, V] {
 		for k, v := range i {
 			result = append(result, Entry[K, V]{Key: k, Value: v})
 		}
-		for n := len(result) - 1; n >= 0; n-- {
-			if !yield(result[n].Key, result[n].Value) {
+		for _, r := range slices.Backward(result) {
+			if !yield(r.Key, r.Value) {
 				return
 			}
 		}
@@ -116,8 +116,8 @@ func (i IterX[T]) Reverse() IterX[T] {
 		if err != nil {
 			return err
 		}
-		for n := len(result) - 1; n >= 0; n-- {
-			if !yield(result[n]) {
+		for _, r := range slices.Backward(result) {
+			if !yield(r) {
 				return nil
 			}
 		}
@@ -165,8 +165,8 @@ func (i Iter2X[K, V]) Reverse() Iter2X[K, V] {
 		if err != nil {
 			return err
 		}
-		for n := len(result) - 1; n >= 0; n-- {
-			if !yield(result[n].Key, result[n].Value) {
+		for _, r := range slices.Backward(result) {
+			if !yield(r.Key, r.Value) {
 				return nil
 			}
 		}

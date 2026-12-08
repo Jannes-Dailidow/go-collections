@@ -1,6 +1,9 @@
 package collections
 
-import "iter"
+import (
+	"iter"
+	"slices"
+)
 
 type OrderedMap[K comparable, V any] struct {
 	order []Entry[K, V]
@@ -94,8 +97,8 @@ func (m *OrderedMap[K, V]) Backward() Iter2[K, V] {
 		if m == nil {
 			return
 		}
-		for i := len(m.order) - 1; i >= 0; i-- {
-			if !yield(m.order[i].Key, m.order[i].Value) {
+		for _, v := range slices.Backward(m.order) {
+			if !yield(v.Key, v.Value) {
 				return
 			}
 		}

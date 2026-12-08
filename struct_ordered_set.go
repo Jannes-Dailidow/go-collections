@@ -1,5 +1,7 @@
 package collections
 
+import "maps"
+
 // Len returns the number of elements. O(1), and safe on a nil receiver.
 func (s *OrderedSet[T]) Len() int {
 	if s == nil {
@@ -103,8 +105,6 @@ func (s *OrderedSet[T]) Clone() *OrderedSet[T] {
 		index: make(map[T]int, len(s.index)),
 	}
 	copy(result.order, s.order)
-	for value, pos := range s.index {
-		result.index[value] = pos
-	}
+	maps.Copy(result.index, s.index)
 	return result
 }

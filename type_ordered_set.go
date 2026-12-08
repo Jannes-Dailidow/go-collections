@@ -90,8 +90,8 @@ func (s *OrderedSet[T]) Backward() Iter2[int, T] {
 		if s == nil {
 			return
 		}
-		for i := len(s.order) - 1; i >= 0; i-- {
-			if !yield(i, s.order[i]) {
+		for i, v := range slices.Backward(s.order) {
+			if !yield(i, v) {
 				return
 			}
 		}
